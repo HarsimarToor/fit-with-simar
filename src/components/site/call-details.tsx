@@ -48,9 +48,9 @@ export function CallDetails() {
           </ul>
         </div>
 
-        <div className="flex flex-col rounded-3xl bg-ink p-6 text-white sm:p-8">
+        <div className="flex flex-col rounded-3xl bg-ink p-6 text-white shadow-2xl shadow-ink/20 sm:p-8 md:sticky md:top-24 md:self-start">
           <p className="text-sm font-semibold text-volt">{call.name}</p>
-          <p className="mt-2 text-5xl font-extrabold">{formatPeso(call.pricePhp)}</p>
+          <p className="font-display mt-2 text-5xl font-extrabold">{formatPeso(call.pricePhp)}</p>
           <ul className="mt-6 space-y-3">
             {facts.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-white/85">

@@ -9,6 +9,8 @@ const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-archivo",
   display: "swap",
+  // The "wdth" axis lets headings use a wider, sportier version of the same font.
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {

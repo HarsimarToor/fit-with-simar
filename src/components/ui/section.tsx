@@ -33,7 +33,7 @@ export function Section({ id, eyebrow, title, intro, dark, className, children }
             {eyebrow}
           </p>
         )}
-        <h2 className="max-w-2xl text-3xl leading-tight font-extrabold text-balance sm:text-5xl">
+        <h2 className="font-display max-w-2xl text-3xl leading-tight font-extrabold text-balance sm:text-5xl">
           {title}
         </h2>
         {intro && (

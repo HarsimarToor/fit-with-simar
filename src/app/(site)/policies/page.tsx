@@ -55,7 +55,7 @@ export default function PoliciesPage() {
   return (
     <div className="px-5 py-12 sm:px-8 sm:py-20">
       <article className="mx-auto max-w-2xl">
-        <h1 className="text-4xl font-extrabold">Policies and privacy</h1>
+        <h1 className="font-display text-4xl font-extrabold">Policies and privacy</h1>
         <p className="mt-3 text-muted">Short and clear, so you know where you stand.</p>
         {sections.map((section) => (
           <section key={section.title} className="mt-10">

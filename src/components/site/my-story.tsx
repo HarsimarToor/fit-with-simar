@@ -23,14 +23,25 @@ export function MyStory() {
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-2xl bg-white/5 p-4 sm:p-6">
             <dt className="text-xs text-white/60 sm:text-sm">{stat.label}</dt>
-            <dd className="mt-1 text-2xl font-extrabold whitespace-nowrap text-volt sm:text-4xl">
+            <dd className="font-display mt-1 text-2xl font-extrabold whitespace-nowrap text-volt sm:text-4xl">
               {stat.value}
             </dd>
           </div>
         ))}
       </dl>
 
-      <ol className="mt-10 space-y-6 border-l-2 border-white/15 pl-6">
+      {/* Progress bar: start weight on the left, today's weight filled in volt. */}
+      <div className="mt-8">
+        <div className="h-3 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full w-full rounded-full bg-linear-to-r from-white/30 to-volt" />
+        </div>
+        <div className="mt-2 flex justify-between text-sm text-white/60">
+          <span>{startKg} kg</span>
+          <span className="font-semibold text-volt">{nowKg} kg and counting</span>
+        </div>
+      </div>
+
+      <ol className="mt-12 space-y-6 border-l-2 border-white/15 pl-6">
         {site.milestones.map((milestone) => (
           <li key={milestone.label} className="relative">
             <span className="absolute top-1.5 -left-[31px] size-3 rounded-full bg-volt" />

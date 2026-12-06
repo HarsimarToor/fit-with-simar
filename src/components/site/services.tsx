@@ -13,7 +13,10 @@ export function Services() {
     >
       <div className="grid gap-4 sm:grid-cols-2">
         {site.services.map((service) => (
-          <article key={service.name} className="flex flex-col rounded-3xl bg-white p-6 sm:p-8">
+          <article
+            key={service.name}
+            className="flex flex-col rounded-3xl bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl sm:p-8"
+          >
             {service.note && (
               <p className="mb-4 self-start rounded-full bg-mist px-3 py-1 text-xs font-semibold">
                 {service.note}

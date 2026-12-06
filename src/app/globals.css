@@ -15,6 +15,12 @@
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Headings: the same font stretched wider for a bold, athletic look. */
+@utility font-display {
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+}
+
 html {
   scroll-behavior: smooth;
 }

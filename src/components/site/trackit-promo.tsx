@@ -28,7 +28,7 @@ export function TrackItPromo() {
 
         <div className="rounded-3xl bg-volt p-6 text-volt-ink sm:p-8">
           <TrendingUp size={28} />
-          <p className="mt-4 text-4xl font-extrabold">
+          <p className="font-display mt-4 text-4xl font-extrabold">
             {formatPeso(trackIt.pricePhp)}
             <span className="text-lg font-bold"> / month</span>
           </p>

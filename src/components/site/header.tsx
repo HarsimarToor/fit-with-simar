@@ -4,6 +4,7 @@ import { site } from "@/config/site";
 
 const links = [
   { href: "/#story", label: "My story" },
+  { href: "/#how", label: "How it works" },
   { href: "/#call", label: "The call" },
   { href: "/#services", label: "Services" },
   { href: "/#trackit", label: "TRACK IT" },
@@ -16,7 +17,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href="/" className="text-lg font-extrabold tracking-tight">
+        <Link href="/" className="font-display text-lg font-extrabold">
           Fit with <span className="rounded bg-volt px-1.5 text-volt-ink">Simar</span>
         </Link>
 
@@ -32,13 +33,16 @@ export function Header() {
           </ul>
         </nav>
 
-        <ButtonLink
-          href={site.booking.href}
-          external={site.booking.external}
-          className="hidden min-h-10 px-5 text-sm sm:inline-flex"
-        >
-          {site.booking.label}
-        </ButtonLink>
+        {/* Phones already have the bottom Book bar, so this one starts at 640 px. */}
+        <div className="hidden sm:block">
+          <ButtonLink
+            href={site.booking.href}
+            external={site.booking.external}
+            className="min-h-10 px-5 text-sm"
+          >
+            {site.booking.label}
+          </ButtonLink>
+        </div>
       </div>
     </header>
   );

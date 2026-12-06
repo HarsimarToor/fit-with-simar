@@ -95,3 +95,21 @@ photos: { before: "/images/before.jpg", after: "/images/after.jpg" },
 ```
 
 Portrait photos (3:4) fit best. Keep each under about 500 KB.
+
+---
+
+## Part 1.1: design polish
+
+| Change | Where |
+| --- | --- |
+| Headings use a wider version of Archivo (the font's "wdth" axis) for an athletic look | `layout.tsx` (`axes: ["wdth"]`), `globals.css` (`@utility font-display`) |
+| Hero: "Taking new clients" badge, highlighted "Your turn.", proof chips (+20 kg, 60-min call, GCash/Maya/card), +20 kg badge between the photos, volt glow behind | `components/site/hero.tsx` |
+| New "How it works" section: pick a time → pay ₱500 → join on Google Meet | `components/site/how-it-works.tsx` (new), added to `(site)/page.tsx` and the header links |
+| Story: progress bar from 55 kg to 75 kg | `components/site/my-story.tsx` |
+| FAQ: each question is its own card; the + turns into × and goes volt when open | `components/site/faq.tsx` |
+| Price card stays in view while you scroll the call details (desktop) | `components/site/call-details.tsx` |
+| Phones no longer show two Book buttons (header one starts at 640 px) | `components/site/header.tsx` |
+| Site icon in the browser tab | `app/icon.svg` (new) |
+| Next.js dev "N" badge hidden so it doesn't cover the phone Book bar | `next.config.ts` (`devIndicators: false`) |
+
+**Why the header fix needed a wrapper:** `ButtonLink` always adds `inline-flex`. Adding `hidden` on the same element gives two conflicting display classes, and whichever comes later in Tailwind's CSS wins, not the order you wrote them. Putting `hidden sm:block` on a wrapping `<div>` avoids the clash.
