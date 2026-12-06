@@ -14,3 +14,7 @@
 | 2026-12-06 | Call = 60-min Assessment Call, back to back allowed, no forced buffer | Assessment and Q&A only; no plans given in the call |
 | 2026-12-06 | Diet and workout plans sold separately, offered after the call | Call is the entry point |
 | 2026-12-06 | Weekly hours set later in admin | Coach decides once the site is live |
+| 2026-12-06 | Drizzle ORM + postgres.js on Supabase (transaction pooler for the app, session pooler for migrations) | Type-safe SQL, migrations in Git, works on serverless |
+| 2026-12-06 | Double booking blocked by a partial unique index on active bookings | The database enforces it, even under simultaneous requests |
+| 2026-12-06 | Holds count as busy only until hold_expires_at | No background job needed for slots to free up; daily cron only tidies |
+| 2026-12-06 | Philippine time as a fixed UTC+8 | Asia/Manila has no daylight saving |

@@ -69,8 +69,8 @@ export const site: SiteConfig = {
     "Online 1-on-1 fitness coaching with Simar. Book a 60-minute Assessment Call on Google Meet and find out exactly what your body needs next.",
 
   booking: {
-    href: "https://m.me/REPLACE_WITH_YOUR_FACEBOOK_USERNAME", // TODO
-    external: true,
+    href: "/book",
+    external: false,
     label: "Book a call",
   },
 

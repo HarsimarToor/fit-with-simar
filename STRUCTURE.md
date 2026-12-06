@@ -73,8 +73,8 @@ src/
 │  ├─ ui/                   shadcn/ui primitives (button, sheet, input…)
 │  ├─ site/                 header, hero, my-story, client-results, call-details,
 │  │                        services, trackit-promo, faq, contact, footer
-│  ├─ booking/              week-strip, time-slots, details-form, hold-countdown,
-│  │                        booking-status
+│  ├─ booking/              booking-flow, week-strip, time-slots, details-form,
+│  │                        hold-countdown, booking-status
 │  └─ admin/                sidebar, mobile-nav, stat-card, bookings-table,
 │                           availability-editor, testimonial-form
 ├─ emails/                  Email templates: booking-confirmed, new-booking-alert,
@@ -113,4 +113,4 @@ src/
 
 ## Config files (root)
 
-`package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.prettierrc.json`, `.gitattributes`, `.vscode/`. Still to come: `drizzle.config.ts` (Part 2), `vercel.json` with cron schedules (Part 2–3).
+`package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.prettierrc.json`, `.gitattributes`, `.vscode/`. `drizzle.config.ts` (database migrations), `vitest.config.ts` (tests), `vercel.json` (cron schedule).

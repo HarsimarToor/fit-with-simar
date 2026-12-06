@@ -1,2 +1,68 @@
-// Built in a later part. Until then this page shows the 404 page.
-export { default } from "@/components/not-built-yet";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BookingFlow } from "@/components/booking/booking-flow";
+import { Clock, Video, Wallet } from "@/components/ui/icons";
+import { site } from "@/config/site";
+import { formatPeso } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Book your Assessment Call",
+  description: `Pick a time for your ${site.call.minutes}-minute 1-on-1 Assessment Call with ${site.coach}.`,
+};
+
+/** /book: the page itself is a server component (fast first paint, good SEO);
+ *  the interactive part is the BookingFlow client component inside it. */
+export default function BookPage() {
+  const facts = [
+    { icon: Clock, text: `${site.call.minutes} min` },
+    { icon: Video, text: site.call.platform },
+    { icon: Wallet, text: formatPeso(site.call.pricePhp) },
+  ];
+
+  return (
+    <div className="min-h-dvh bg-white">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-5">
+          <Link href="/" className="font-display text-lg font-extrabold">
+            Fit with <span className="rounded bg-volt px-1.5 text-volt-ink">Simar</span>
+          </Link>
+          <Link href="/" className="text-sm font-semibold text-muted hover:text-ink">
+            Back
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-2xl px-5 pt-8 pb-24">
+        <p className="text-sm font-semibold text-muted">{site.call.name}</p>
+        <h1 className="font-display mt-1 text-3xl leading-tight font-extrabold sm:text-4xl">
+          Book your call with {site.coach}
+        </h1>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {facts.map(({ icon: Icon, text }) => (
+            <li
+              key={text}
+              className="inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1.5 text-sm font-semibold"
+            >
+              <Icon size={16} /> {text}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10">
+          <BookingFlow
+            pricePhp={site.call.pricePhp}
+            minutes={site.call.minutes}
+            contactHref={site.contact.facebook}
+          />
+        </div>
+
+        <p className="mt-10 text-sm text-muted">
+          Free reschedule or full refund up to {site.policies.refundHours} hours before your call.{" "}
+          <Link href="/policies" className="underline">
+            Policies
+          </Link>
+        </p>
+      </main>
+    </div>
+  );
+}

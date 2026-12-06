@@ -10,7 +10,7 @@ export function HowItWorks() {
       text: "Choose an afternoon or evening slot that suits you.",
     },
     {
-      title: `Payment`,
+      title: `Pay ${formatPeso(site.call.pricePhp)}`,
       text: "GCash, Maya or card. Your slot is confirmed as soon as it's paid.",
     },
     {
@@ -20,19 +20,15 @@ export function HowItWorks() {
   ];
 
   return (
-    <Section
-      id="how"
-      eyebrow="How it works"
-      title="From booking to your call in 3 steps"
-    >
+    <Section id="how" eyebrow="How it works" title="From booking to your call in 3 steps">
       <ol className="grid gap-4 sm:grid-cols-3">
         {steps.map((step, index) => (
-          <li key={step.title} className="bg-mist relative rounded-3xl p-6">
-            <span className="font-display bg-ink text-volt flex size-11 items-center justify-center rounded-full text-lg font-extrabold">
+          <li key={step.title} className="relative rounded-3xl bg-mist p-6">
+            <span className="font-display flex size-11 items-center justify-center rounded-full bg-ink text-lg font-extrabold text-volt">
               {index + 1}
             </span>
             <h3 className="mt-5 text-xl font-bold">{step.title}</h3>
-            <p className="text-muted mt-2">{step.text}</p>
+            <p className="mt-2 text-muted">{step.text}</p>
           </li>
         ))}
       </ol>
