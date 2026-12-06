@@ -1,2 +1,2 @@
-// Built in a later part. Until then this page shows the 404 page.
+// Built in Part 5: edit services, prices and client results from here.
 export { default } from "@/components/not-built-yet";

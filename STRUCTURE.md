@@ -41,7 +41,8 @@ src/app/
 ├─ admin/                   Only you
 │  ├─ (auth)/sign-in/       Admin login page
 │  └─ (dashboard)/          Protected: redirects to sign-in if not you
-│     ├─ layout.tsx         Sidebar (desktop) / bottom nav (phone)
+│     ├─ layout.tsx         Checks you're logged in; sidebar (desktop) / bottom nav (phone)
+│     ├─ actions.ts         Server Actions: confirm, cancel, reschedule, notes, hours…
 │     ├─ page.tsx           Overview: next call, this week, revenue, new vs returning
 │     ├─ bookings/          List + calendar; bookings/[id] for one booking
 │     ├─ clients/           Everyone who booked; clients/[id] with notes and history
@@ -75,8 +76,8 @@ src/
 │  │                        services, trackit-promo, faq, contact, footer
 │  ├─ booking/              booking-flow, week-strip, time-slots, details-form,
 │  │                        hold-countdown, booking-status, payment-poller
-│  └─ admin/                sidebar, mobile-nav, stat-card, bookings-table,
-│                           availability-editor, testimonial-form
+│  └─ admin/                sidebar, mobile-nav, nav-items, sign-in-form, sign-out-button,
+│                           status-badge, confirm-button, stat-card, page-header
 ├─ emails/                  layout + templates: booking-confirmed, new-booking-alert,
 │                           reminder, booking-cancelled
 ├─ lib/                     Setup and helpers

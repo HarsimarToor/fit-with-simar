@@ -137,3 +137,14 @@ export async function deleteCallEvent(eventId: string) {
     method: "DELETE",
   });
 }
+
+/** Moves the event to a new time; Google emails the client the update. */
+export async function moveCallEvent(eventId: string, startsAt: Date, endsAt: Date) {
+  await googleFetch(`/calendars/${calendarId()}/events/${eventId}?sendUpdates=all`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      start: { dateTime: startsAt.toISOString(), timeZone: "Asia/Manila" },
+      end: { dateTime: endsAt.toISOString(), timeZone: "Asia/Manila" },
+    }),
+  });
+}

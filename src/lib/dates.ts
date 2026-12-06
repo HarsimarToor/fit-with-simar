@@ -79,3 +79,35 @@ export function dateParts(date: string) {
     month: part({ month: "short" }),
   };
 }
+
+const shortFormat = new Intl.DateTimeFormat("en-PH", {
+  timeZone: TIMEZONE,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** "Mon, Dec 7, 3:00 PM" */
+export function formatShortDateTime(instant: Date | string): string {
+  return shortFormat.format(new Date(instant));
+}
+
+/** Start of this week (Monday 00:00 Manila) and of next week, as instants. */
+export function manilaWeekRange(now: Date = new Date()) {
+  const today = manilaDateOf(now);
+  const daysSinceMonday = (weekdayOf(today) + 6) % 7;
+  const monday = addDays(today, -daysSinceMonday);
+  return { start: manilaToUtc(monday, "00:00"), end: manilaToUtc(addDays(monday, 7), "00:00") };
+}
+
+/** Start of this month and of next month (Manila), as instants. */
+export function manilaMonthRange(now: Date = new Date()) {
+  const [year, month] = manilaDateOf(now).split("-").map(Number);
+  const first = `${year}-${String(month).padStart(2, "0")}-01`;
+  const next = month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+  return { start: manilaToUtc(first, "00:00"), end: manilaToUtc(next, "00:00") };
+}
+
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

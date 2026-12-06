@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { payments, webhookEvents } from "@/db/schema";
+import { bookings, clients, payments, webhookEvents } from "@/db/schema";
 import type { PaymongoEvent } from "@/lib/paymongo";
 import { confirmBooking } from "./booking.service";
 import { onBookingConfirmed, onPaymentConflict } from "./notification.service";
@@ -53,4 +53,24 @@ export async function handlePaymongoEvent(event: PaymongoEvent) {
     .where(eq(webhookEvents.eventId, eventId));
 
   return { handled: type };
+}
+
+/** Every payment received, newest first (admin Payments page). */
+export async function listPayments() {
+  return getDb()
+    .select({
+      id: payments.id,
+      paidAt: payments.paidAt,
+      amountCentavos: payments.amountCentavos,
+      feeCentavos: payments.feeCentavos,
+      method: payments.method,
+      providerRef: payments.providerRef,
+      bookingId: payments.bookingId,
+      clientName: clients.name,
+    })
+    .from(payments)
+    .innerJoin(bookings, eq(payments.bookingId, bookings.id))
+    .innerJoin(clients, eq(bookings.clientId, clients.id))
+    .orderBy(desc(payments.paidAt))
+    .limit(200);
 }

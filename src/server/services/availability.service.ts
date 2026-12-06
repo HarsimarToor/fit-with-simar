@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, or } from "drizzle-orm";
+import { and, asc, eq, gt, lt, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { availabilityRules, blockedTimes, bookings, settings } from "@/db/schema";
 import { addDays, manilaDateOf, manilaToUtc, todayInManila } from "@/lib/dates";
@@ -93,3 +93,38 @@ export async function isSlotOpen(startsAt: string, now = new Date()) {
   return days[0]?.slots.includes(instant.toISOString()) ?? false;
 }
 
+
+// ── Admin: editing your hours, time off and booking rules ──────────────
+
+export async function listAvailability(now = new Date()) {
+  const db = getDb();
+  const [rules, timeOff, config] = await Promise.all([
+    db.select().from(availabilityRules).orderBy(asc(availabilityRules.weekday), asc(availabilityRules.startTime)),
+    db.select().from(blockedTimes).where(gt(blockedTimes.endsAt, now)).orderBy(asc(blockedTimes.startsAt)),
+    getSettings(),
+  ]);
+  return { rules, timeOff, settings: config };
+}
+
+export async function addWeeklyHours(weekday: number, startTime: string, endTime: string) {
+  await getDb().insert(availabilityRules).values({ weekday, startTime, endTime });
+}
+
+export async function removeWeeklyHours(id: number) {
+  await getDb().delete(availabilityRules).where(eq(availabilityRules.id, id));
+}
+
+export async function addTimeOff(startsAt: Date, endsAt: Date, reason: string | null) {
+  await getDb().insert(blockedTimes).values({ startsAt, endsAt, reason });
+}
+
+export async function removeTimeOff(id: string) {
+  await getDb().delete(blockedTimes).where(eq(blockedTimes.id, id));
+}
+
+export async function saveSettings(values: typeof DEFAULT_SETTINGS) {
+  await getDb()
+    .insert(settings)
+    .values({ id: 1, ...values })
+    .onConflictDoUpdate({ target: settings.id, set: values });
+}

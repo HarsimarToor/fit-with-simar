@@ -22,3 +22,6 @@
 | 2026-12-06 | Google, Resend and PayMongo via plain fetch, no SDKs | Fewer dependencies; easier to see what each request does |
 | 2026-12-06 | Clients notified by Google Calendar invite until a domain is verified in Resend | Resend's test sender can only email the account owner |
 | 2026-12-06 | Vercel Hobby for testing only; choose commercial hosting before launch | Hobby plan is non-commercial |
+| 2026-12-06 | Admin login with Better Auth; only ADMIN_EMAIL, only one account, created by script | No public sign-up to attack |
+| 2026-12-06 | Admin changes use Server Actions, each starting with requireAdmin() | Less code than API routes; the check runs on the server |
+| 2026-12-06 | Services/prices and client results editing moved to Part 5 | Keep Part 4 a reviewable size |

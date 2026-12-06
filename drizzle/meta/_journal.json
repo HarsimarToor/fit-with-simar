@@ -15,6 +15,13 @@
       "when": 1796542980146,
       "tag": "0001_handy_dagger",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796549344508,
+      "tag": "0002_ambitious_meteorite",
+      "breakpoints": true
     }
   ]
 }

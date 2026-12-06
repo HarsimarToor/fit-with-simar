@@ -1,6 +1,7 @@
-import { and, eq, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { bookings, clients, services } from "@/db/schema";
+import { bookings, clients, payments, services } from "@/db/schema";
+import { deleteCallEvent, isGoogleConfigured, moveCallEvent } from "@/lib/google-calendar";
 import type { CreateBookingInput } from "@/server/validation/booking";
 import { getSettings, isSlotOpen } from "./availability.service";
 
@@ -192,4 +193,121 @@ export async function confirmBooking(bookingId: string): Promise<ConfirmResult> 
     if (isUniqueViolation(error)) return { outcome: "conflict" };
     throw error;
   }
+}
+
+/**
+ * Cancels a held or confirmed booking and frees its slot.
+ * If it had a calendar event, Google deletes it and emails the client.
+ * Refunds (if paid) are done in your payment dashboard.
+ */
+export async function cancelBooking(bookingId: string) {
+  const db = getDb();
+  const [booking] = await db
+    .update(bookings)
+    .set({ status: "cancelled" })
+    .where(and(eq(bookings.id, bookingId), inArray(bookings.status, ["pending_payment", "confirmed", "expired"])))
+    .returning({ googleEventId: bookings.googleEventId });
+
+  if (booking?.googleEventId && isGoogleConfigured()) {
+    try {
+      await deleteCallEvent(booking.googleEventId);
+    } catch (error) {
+      console.error("[cancel] Could not delete the calendar event", error);
+    }
+  }
+  return Boolean(booking);
+}
+
+/** After a call: mark it as happened, or as a no-show. */
+export async function markCallOutcome(bookingId: string, outcome: "completed" | "no_show") {
+  await getDb()
+    .update(bookings)
+    .set({ status: outcome })
+    .where(and(eq(bookings.id, bookingId), eq(bookings.status, "confirmed")));
+}
+
+/**
+ * Moves a confirmed booking to another open slot. The database's unique rule
+ * still guards against a clash; the calendar event moves with it.
+ */
+export async function rescheduleBooking(bookingId: string, newStartsAt: string) {
+  if (!(await isSlotOpen(newStartsAt))) throw new SlotUnavailableError();
+
+  const db = getDb();
+  const config = await getSettings();
+  const startsAt = new Date(newStartsAt);
+  const endsAt = new Date(startsAt.getTime() + config.slotMinutes * 60 * 1000);
+
+  let updated: { googleEventId: string | null }[];
+  try {
+    updated = await db
+      .update(bookings)
+      .set({ startsAt, endsAt })
+      .where(and(eq(bookings.id, bookingId), eq(bookings.status, "confirmed")))
+      .returning({ googleEventId: bookings.googleEventId });
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new SlotUnavailableError();
+    throw error;
+  }
+
+  const eventId = updated[0]?.googleEventId;
+  if (eventId && isGoogleConfigured()) {
+    try {
+      await moveCallEvent(eventId, startsAt, endsAt);
+    } catch (error) {
+      console.error("[reschedule] Could not move the calendar event", error);
+    }
+  }
+  return updated.length > 0;
+}
+
+export type BookingView = "upcoming" | "awaiting" | "past" | "cancelled";
+
+/** The admin bookings list, by tab. */
+export async function listBookings(view: BookingView, now = new Date()) {
+  const db = getDb();
+  const where = {
+    upcoming: and(eq(bookings.status, "confirmed"), gt(bookings.endsAt, now)),
+    awaiting: and(inArray(bookings.status, ["pending_payment", "expired"]), gt(bookings.startsAt, now)),
+    past: and(
+      inArray(bookings.status, ["confirmed", "completed", "no_show"]),
+      lte(bookings.endsAt, now),
+    ),
+    cancelled: eq(bookings.status, "cancelled"),
+  }[view];
+
+  return db
+    .select({
+      id: bookings.id,
+      startsAt: bookings.startsAt,
+      status: bookings.status,
+      holdExpiresAt: bookings.holdExpiresAt,
+      clientName: clients.name,
+      clientId: clients.id,
+    })
+    .from(bookings)
+    .innerJoin(clients, eq(bookings.clientId, clients.id))
+    .where(where)
+    .orderBy(view === "upcoming" || view === "awaiting" ? asc(bookings.startsAt) : desc(bookings.startsAt))
+    .limit(200);
+}
+
+/** One booking with its client and payments, for the admin detail page. */
+export async function getBookingDetail(id: string) {
+  const db = getDb();
+  const [row] = await db
+    .select({ booking: bookings, client: clients, service: services })
+    .from(bookings)
+    .innerJoin(clients, eq(bookings.clientId, clients.id))
+    .innerJoin(services, eq(bookings.serviceId, services.id))
+    .where(eq(bookings.id, id));
+  if (!row) return null;
+
+  const bookingPayments = await db
+    .select()
+    .from(payments)
+    .where(eq(payments.bookingId, id))
+    .orderBy(desc(payments.paidAt));
+
+  return { ...row, payments: bookingPayments };
 }
