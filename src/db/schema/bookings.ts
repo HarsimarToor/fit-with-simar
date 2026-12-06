@@ -40,8 +40,12 @@ export const bookings = pgTable(
     topic: text("topic"),
     /** Price at the moment of booking, so later price changes don't rewrite history. */
     pricePhp: integer("price_php").notNull(),
-    meetUrl: text("meet_url"), // Part 3
-    googleEventId: text("google_event_id"), // Part 3
+    meetUrl: text("meet_url"),
+    googleEventId: text("google_event_id"),
+    /** The payment provider's checkout session, so the client can return to pay. */
+    checkoutId: text("checkout_id"),
+    checkoutUrl: text("checkout_url"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

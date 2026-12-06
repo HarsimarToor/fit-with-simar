@@ -10,7 +10,7 @@ fit-with-simar/
 ├─ tests/
 │  ├─ unit/             Vitest: slot maths, webhook handling
 │  └─ e2e/              Playwright: book → pay (test mode) → confirmed
-├─ scripts/             One-off helpers (get-google-refresh-token: connect your Google account once)
+├─ scripts/             seed, get-google-refresh-token (pnpm google:connect), confirm-booking
 ├─ docs/DECISIONS.md    What we decided and why
 ├─ .github/workflows/   CI: lint, type-check, test on every pull request
 ├─ .env.example         Names of every secret we need (no values)
@@ -74,10 +74,10 @@ src/
 │  ├─ site/                 header, hero, my-story, client-results, call-details,
 │  │                        services, trackit-promo, faq, contact, footer
 │  ├─ booking/              booking-flow, week-strip, time-slots, details-form,
-│  │                        hold-countdown, booking-status
+│  │                        hold-countdown, booking-status, payment-poller
 │  └─ admin/                sidebar, mobile-nav, stat-card, bookings-table,
 │                           availability-editor, testimonial-form
-├─ emails/                  Email templates: booking-confirmed, new-booking-alert,
+├─ emails/                  layout + templates: booking-confirmed, new-booking-alert,
 │                           reminder, booking-cancelled
 ├─ lib/                     Setup and helpers
 │  ├─ auth.ts, auth-client.ts   Better Auth server and browser

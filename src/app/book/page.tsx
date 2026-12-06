@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BookingFlow } from "@/components/booking/booking-flow";
 import { Clock, Video, Wallet } from "@/components/ui/icons";
 import { site } from "@/config/site";
+import { paymentsEnabled } from "@/lib/paymongo";
 import { formatPeso } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -12,6 +13,10 @@ export const metadata: Metadata = {
 
 /** /book: the page itself is a server component (fast first paint, good SEO);
  *  the interactive part is the BookingFlow client component inside it. */
+// Rendered per request so the payment switch (PAYMONGO_SECRET_KEY) takes effect
+// as soon as it's set in Vercel, without a rebuild.
+export const dynamic = "force-dynamic";
+
 export default function BookPage() {
   const facts = [
     { icon: Clock, text: `${site.call.minutes} min` },
@@ -53,6 +58,7 @@ export default function BookPage() {
             pricePhp={site.call.pricePhp}
             minutes={site.call.minutes}
             contactHref={site.contact.facebook}
+            payOnline={paymentsEnabled()}
           />
         </div>
 

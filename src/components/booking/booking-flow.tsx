@@ -9,7 +9,13 @@ import { DetailsForm, type DetailsValues } from "./details-form";
 import { TimeSlots } from "./time-slots";
 import { WeekStrip } from "./week-strip";
 
-type Props = { pricePhp: number; minutes: number; contactHref: string };
+type Props = {
+  pricePhp: number;
+  minutes: number;
+  contactHref: string;
+  /** true once PayMongo is set up: the button says "Continue to payment". */
+  payOnline: boolean;
+};
 
 type LoadState = "loading" | "ready" | "error";
 
@@ -19,7 +25,7 @@ type LoadState = "loading" | "ready" | "error";
  *
  * "use client" because it reacts to taps and keeps state in the browser.
  */
-export function BookingFlow({ pricePhp, minutes, contactHref }: Props) {
+export function BookingFlow({ pricePhp, minutes, contactHref, payOnline }: Props) {
   const router = useRouter();
   const [days, setDays] = useState<DaySlots[]>([]);
   const [load, setLoad] = useState<LoadState>("loading");
@@ -75,13 +81,18 @@ export function BookingFlow({ pricePhp, minutes, contactHref }: Props) {
       const data = await response.json();
 
       if (response.status === 201) {
-        router.push(`/booking/${data.id}`);
+        if (data.checkoutUrl) {
+          // Payments are on: go to the payment page (a different website).
+          window.location.href = data.checkoutUrl;
+        } else {
+          router.push(`/booking/${data.id}`);
+        }
         return; // keep the button disabled while the next page loads
       }
       if (response.status === 400) setErrors(data.errors ?? {});
-      else if (response.status === 409) {
+      else if (response.status === 409 || response.status === 502) {
         setNotice(data.error);
-        setSlot(null);
+        if (response.status === 409) setSlot(null);
         await loadSlots();
       } else setNotice(data.error ?? "Something went wrong. Please try again.");
     } catch {
@@ -176,7 +187,17 @@ export function BookingFlow({ pricePhp, minutes, contactHref }: Props) {
               {minutes} minutes on Google Meet · {formatPeso(pricePhp)}
             </p>
           </div>
-          <DetailsForm submitting={submitting} errors={errors} onSubmit={submit} />
+          <DetailsForm
+            submitLabel={payOnline ? `Continue to payment · ${formatPeso(pricePhp)}` : "Hold my slot"}
+            submitting={submitting}
+            errors={errors}
+            onSubmit={submit}
+          />
+          {payOnline && (
+            <p className="mt-3 text-center text-sm text-muted">
+              Pay securely with GCash, Maya or card. Your slot is held for 15 minutes.
+            </p>
+          )}
         </section>
       )}
     </div>

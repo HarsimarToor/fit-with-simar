@@ -14,8 +14,15 @@ export const metadata: Metadata = {
 // Always read fresh from the database: the status changes (held → paid).
 export const dynamic = "force-dynamic";
 
-export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BookingPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ paid?: string }>;
+}) {
   const { id } = await params;
+  const { paid } = await searchParams;
   if (!bookingIdSchema.safeParse(id).success) notFound();
 
   const booking = await getBookingForClient(id);
@@ -31,7 +38,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         </div>
       </header>
       <main className="mx-auto max-w-xl px-5 py-10">
-        <BookingStatus booking={booking} />
+        <BookingStatus booking={booking} returnedFromPayment={paid === "1"} />
         <p className="mt-8 text-sm text-muted">
           Keep this page&apos;s link: it always shows your booking&apos;s latest status.
         </p>

@@ -18,3 +18,7 @@
 | 2026-12-06 | Double booking blocked by a partial unique index on active bookings | The database enforces it, even under simultaneous requests |
 | 2026-12-06 | Holds count as busy only until hold_expires_at | No background job needed for slots to free up; daily cron only tidies |
 | 2026-12-06 | Philippine time as a fixed UTC+8 | Asia/Manila has no daylight saving |
+| 2026-12-06 | PayMongo sign-ups paused: payments built but off until a key is set; manual confirm meanwhile | Keep building; switch on without code changes |
+| 2026-12-06 | Google, Resend and PayMongo via plain fetch, no SDKs | Fewer dependencies; easier to see what each request does |
+| 2026-12-06 | Clients notified by Google Calendar invite until a domain is verified in Resend | Resend's test sender can only email the account owner |
+| 2026-12-06 | Vercel Hobby for testing only; choose commercial hosting before launch | Hobby plan is non-commercial |

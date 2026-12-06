@@ -77,6 +77,8 @@ async function main() {
     "blocked_times",
     "clients",
     "bookings",
+    "payments",
+    "webhook_events",
   ];
   for (const table of tables) {
     await db.execute(sql.raw(`alter table "${table}" enable row level security`));

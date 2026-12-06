@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export type DetailsValues = { name: string; email: string; phone: string; topic: string };
 
 type Props = {
+  submitLabel: string;
   submitting: boolean;
   errors: Record<string, string>;
   onSubmit: (values: DetailsValues & { website: string }) => void;
@@ -16,7 +17,7 @@ const inputClass =
   "mt-1 block min-h-12 w-full rounded-xl border-2 border-line bg-white px-4 text-base outline-none transition focus:border-ink";
 
 /** Name, email, mobile and an optional note. Errors come back from the server. */
-export function DetailsForm({ submitting, errors, onSubmit }: Props) {
+export function DetailsForm({ submitLabel, submitting, errors, onSubmit }: Props) {
   const [values, setValues] = useState<DetailsValues>({
     name: "",
     email: "",
@@ -94,7 +95,7 @@ export function DetailsForm({ submitting, errors, onSubmit }: Props) {
         disabled={submitting}
         className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-ink px-6 text-lg font-semibold text-white transition hover:bg-ink/85 disabled:opacity-60"
       >
-        {submitting ? "Holding your slot…" : "Hold my slot"}
+        {submitting ? "One moment…" : submitLabel}
         {!submitting && <ArrowRight size={18} />}
       </button>
     </form>

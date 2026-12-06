@@ -5,9 +5,16 @@ import { formatLongDate, formatTime } from "@/lib/dates";
 import { formatPeso } from "@/lib/utils";
 import type { ClientBooking } from "@/server/services/booking.service";
 import { HoldCountdown } from "./hold-countdown";
+import { PaymentPoller } from "./payment-poller";
 
 /** The booking page's main card. What it says depends on the booking's status. */
-export function BookingStatus({ booking }: { booking: ClientBooking }) {
+type Props = {
+  booking: ClientBooking;
+  /** true when PayMongo just sent the client back here (?paid=1) */
+  returnedFromPayment: boolean;
+};
+
+export function BookingStatus({ booking, returnedFromPayment }: Props) {
   const when = `${formatLongDate(booking.startsAt)} · ${formatTime(booking.startsAt)}`;
 
   const summary = (
@@ -20,22 +27,49 @@ export function BookingStatus({ booking }: { booking: ClientBooking }) {
   );
 
   if (booking.status === "pending_payment" && booking.holdExpiresAt) {
+    if (returnedFromPayment) {
+      return (
+        <div>
+          <h1 className="font-display text-3xl font-extrabold">Thanks, {booking.firstName}!</h1>
+          <div className="mt-4">
+            <PaymentPoller bookingId={booking.id} />
+          </div>
+          {summary}
+        </div>
+      );
+    }
+
     return (
       <div>
         <p className="inline-flex items-center gap-2 rounded-full bg-volt px-3 py-1 text-sm font-semibold text-volt-ink">
-          <Clock size={16} /> Slot held for <HoldCountdown expiresAt={booking.holdExpiresAt.toISOString()} />
+          <Clock size={16} /> Slot held for{" "}
+          <HoldCountdown expiresAt={booking.holdExpiresAt.toISOString()} />
         </p>
         <h1 className="font-display mt-4 text-3xl font-extrabold">
           Almost there, {booking.firstName}.
         </h1>
-        <p className="mt-2 text-muted">
-          Your time is reserved while you pay. Online payment (GCash, Maya or card) is being
-          set up; for now, message me on Facebook to pay and confirm.
-        </p>
-        {summary}
-        <ButtonLink href={site.contact.facebook} external className="mt-6 w-full">
-          Message me to pay
-        </ButtonLink>
+        {booking.checkoutUrl ? (
+          <>
+            <p className="mt-2 text-muted">
+              Your time is reserved. Finish paying to confirm it and get your Google Meet link.
+            </p>
+            {summary}
+            <ButtonLink href={booking.checkoutUrl} external className="mt-6 w-full">
+              Continue to payment
+            </ButtonLink>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-muted">
+              Your time is reserved while you pay. Message me on Facebook to pay by GCash and
+              I&apos;ll confirm your booking.
+            </p>
+            {summary}
+            <ButtonLink href={site.contact.facebook} external className="mt-6 w-full">
+              Message me to pay
+            </ButtonLink>
+          </>
+        )}
       </div>
     );
   }
@@ -49,7 +83,9 @@ export function BookingStatus({ booking }: { booking: ClientBooking }) {
         <h1 className="font-display mt-4 text-3xl font-extrabold">
           You&apos;re booked, {booking.firstName}!
         </h1>
-        <p className="mt-2 text-muted">A confirmation with the call link is in your email.</p>
+        <p className="mt-2 text-muted">
+          Google has sent a calendar invite with the call link to your email.
+        </p>
         {summary}
         {booking.meetUrl && (
           <ButtonLink href={booking.meetUrl} external className="mt-6 w-full">

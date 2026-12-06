@@ -3,5 +3,7 @@ export * from "./availability-rules";
 export * from "./blocked-times";
 export * from "./bookings";
 export * from "./clients";
+export * from "./payments";
 export * from "./services";
 export * from "./settings";
+export * from "./webhook-events";

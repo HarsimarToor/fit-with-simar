@@ -103,6 +103,7 @@ export async function getBookingForClient(id: string) {
       holdExpiresAt: bookings.holdExpiresAt,
       pricePhp: bookings.pricePhp,
       meetUrl: bookings.meetUrl,
+      checkoutUrl: bookings.checkoutUrl,
       serviceName: services.name,
       clientName: clients.name,
     })
@@ -124,7 +125,71 @@ export async function getBookingForClient(id: string) {
     status,
     firstName: row.clientName.split(" ")[0],
     meetUrl: status === "confirmed" ? row.meetUrl : null,
+    checkoutUrl: status === "pending_payment" ? row.checkoutUrl : null,
   };
 }
 
 export type ClientBooking = NonNullable<Awaited<ReturnType<typeof getBookingForClient>>>;
+
+/** Saves the payment provider's checkout so the client can come back to it. */
+export async function attachCheckout(bookingId: string, checkout: { id: string; checkoutUrl: string }) {
+  await getDb()
+    .update(bookings)
+    .set({ checkoutId: checkout.id, checkoutUrl: checkout.checkoutUrl })
+    .where(eq(bookings.id, bookingId));
+}
+
+/** Frees a held slot straight away (e.g. the payment page couldn't be created). */
+export async function releaseHold(bookingId: string) {
+  await getDb()
+    .update(bookings)
+    .set({ status: "cancelled" })
+    .where(and(eq(bookings.id, bookingId), eq(bookings.status, "pending_payment")));
+}
+
+export type ConfirmResult =
+  | { outcome: "confirmed" }
+  | { outcome: "already_confirmed" }
+  | { outcome: "conflict" } // paid, but the slot is gone
+  | { outcome: "not_found" };
+
+/**
+ * Marks a booking as paid/confirmed.
+ *
+ * Normally the booking is still "pending_payment". It can also be "expired" if
+ * the client paid just after the 15 minutes ran out: then we confirm it only
+ * if nobody else has taken the slot (the unique index decides). Otherwise it's
+ * a conflict and you're alerted to rebook or refund.
+ *
+ * The Meet link and emails happen afterwards, in notification.service.
+ */
+export async function confirmBooking(bookingId: string): Promise<ConfirmResult> {
+  const db = getDb();
+  const [booking] = await db
+    .select({ status: bookings.status })
+    .from(bookings)
+    .where(eq(bookings.id, bookingId));
+
+  if (!booking) return { outcome: "not_found" };
+  if (booking.status === "confirmed" || booking.status === "completed") {
+    return { outcome: "already_confirmed" };
+  }
+  if (booking.status !== "pending_payment" && booking.status !== "expired") {
+    return { outcome: "conflict" };
+  }
+
+  try {
+    const updated = await db
+      .update(bookings)
+      .set({ status: "confirmed", confirmedAt: new Date(), holdExpiresAt: null })
+      .where(
+        and(eq(bookings.id, bookingId), eq(bookings.status, booking.status)),
+      )
+      .returning({ id: bookings.id });
+    // Someone else changed it in between (e.g. a duplicate webhook): treat as done.
+    return updated.length ? { outcome: "confirmed" } : { outcome: "already_confirmed" };
+  } catch (error) {
+    if (isUniqueViolation(error)) return { outcome: "conflict" };
+    throw error;
+  }
+}

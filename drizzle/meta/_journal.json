@@ -8,6 +8,13 @@
       "when": 1796528454283,
       "tag": "0000_shallow_boomerang",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796542980146,
+      "tag": "0001_handy_dagger",
+      "breakpoints": true
     }
   ]
 }
