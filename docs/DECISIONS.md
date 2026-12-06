@@ -1,0 +1,16 @@
+# Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-05 | Booking site is separate from TRACK IT | Some clients only want calls; separate repo, database and deploy |
+| 2026-12-05 | Pay first, Zoom link after | Nobody joins a call they haven't paid for |
+| 2026-12-05 | PayMongo Checkout + signed webhook | GCash, Maya and cards; webhook is the only proof of payment |
+| 2026-12-05 | Clients book without accounts | Less friction; only the coach logs in (admin) |
+| 2026-12-05 | 15-minute slot holds + unique active start time | No double bookings |
+| 2026-12-05 | Build booking site before TRACK IT | It's where income starts |
+| 2026-12-05 | Google Meet instead of Zoom | Zoom's free plan cuts calls at 40 min; Meet links come with a Google Calendar event |
+| 2026-12-05 | Reschedule and refund cutoff: 12 hours before the call | Coach's policy |
+| 2026-12-05 | Name: Fit with Simar | Clear, personal, says what the coaching is |
+| 2026-12-06 | Call = 60-min Assessment Call, back to back allowed, no forced buffer | Assessment and Q&A only; no plans given in the call |
+| 2026-12-06 | Diet and workout plans sold separately, offered after the call | Call is the entry point |
+| 2026-12-06 | Weekly hours set later in admin | Coach decides once the site is live |
