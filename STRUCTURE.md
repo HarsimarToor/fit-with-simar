@@ -67,7 +67,9 @@ src/app/
 
 ```
 src/
+├─ config/site.ts          All text, prices and links on the public site (edit here)
 ├─ components/
+│  ├─ not-built-yet.tsx     Placeholder for pages later parts build (shows 404)
 │  ├─ ui/                   shadcn/ui primitives (button, sheet, input…)
 │  ├─ site/                 header, hero, my-story, client-results, call-details,
 │  │                        services, trackit-promo, faq, contact, footer
@@ -88,6 +90,7 @@ src/
 │  ├─ dates.ts              Asia/Manila time helpers
 │  ├─ storage.ts            Upload result photos to Supabase Storage
 │  ├─ rate-limit.ts         Stops spam bookings
+│  ├─ not-implemented.ts    Placeholder answer (501) for API routes later parts build
 │  └─ utils.ts
 ├─ server/
 │  ├─ services/             Business logic: booking, payment, client, availability,
@@ -108,6 +111,6 @@ src/
 3. PayMongo calls `api/webhooks/paymongo` → signature checked → `payment.service` records it → `booking.service` confirms → `lib/google-calendar.ts` creates the event and Meet link → `notification.service` sends emails.
 4. Client lands on `booking/[id]`, which polls `api/bookings/[id]` until it shows "confirmed" with the Meet link.
 
-## Not here yet (created in Phase 0 by tools, not by hand)
+## Config files (root)
 
-`package.json`, `tsconfig.json`, `next.config.ts`, `drizzle.config.ts`, `components.json` (shadcn), `vercel.json` (cron schedules), ESLint and Prettier config.
+`package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.prettierrc.json`, `.gitattributes`, `.vscode/`. Still to come: `drizzle.config.ts` (Part 2), `vercel.json` with cron schedules (Part 2–3).

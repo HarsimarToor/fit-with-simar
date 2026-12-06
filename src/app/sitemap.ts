@@ -1,0 +1,10 @@
+import type { MetadataRoute } from "next";
+import { site } from "@/config/site";
+
+/** The list of public pages, for search engines. */
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: site.url, changeFrequency: "weekly", priority: 1 },
+    { url: `${site.url}/policies`, changeFrequency: "yearly", priority: 0.3 },
+  ];
+}
