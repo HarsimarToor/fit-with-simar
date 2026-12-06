@@ -98,7 +98,6 @@ export const site: SiteConfig = {
     ],
   },
 
-
   trackIt: {
     pricePhp: 500,
     href: null, // TODO: TRACK IT's sign-up link, once it's live
@@ -144,8 +143,8 @@ export const site: SiteConfig = {
   ],
 
   contact: {
-    facebook: "https://www.facebook.com/REPLACE_WITH_YOUR_PAGE", // TODO
-    tiktok: "https://www.tiktok.com/@REPLACE_WITH_YOUR_HANDLE", // TODO
+    facebook: "https://www.facebook.com/harsimar.singh.395454/", // TODO
+    tiktok: "https://www.tiktok.com/@cmrtoor", // TODO
     email: "itsharsimartoor@gmail.com",
   },
 
