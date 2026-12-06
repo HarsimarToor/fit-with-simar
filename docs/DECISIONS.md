@@ -25,3 +25,8 @@
 | 2026-12-06 | Admin login with Better Auth; only ADMIN_EMAIL, only one account, created by script | No public sign-up to attack |
 | 2026-12-06 | Admin changes use Server Actions, each starting with requireAdmin() | Less code than API routes; the check runs on the server |
 | 2026-12-06 | Services/prices and client results editing moved to Part 5 | Keep Part 4 a reviewable size |
+| 2026-12-06 | Prices, plans and client results live in the database, edited in the admin | One source of truth: the site shows and checkout charges the same price |
+| 2026-12-06 | Public pages stay static; admin saves rebuild them (revalidatePath) | Fast pages without a database query per visitor |
+| 2026-12-06 | Result photos shrunk in the browser (1600 px WebP) and stored in a public Supabase Storage bucket via REST | Fast uploads on mobile data, under Vercel's 4.5 MB limit; no extra SDK |
+| 2026-12-06 | Saving a client result requires ticking "agreed in writing" (stored as consent_at) | Privacy: no photos online without permission |
+| 2026-12-06 | Removed unused placeholder routes (admin REST API, reminders cron) | Admin uses Server Actions; Google Calendar already sends reminders |

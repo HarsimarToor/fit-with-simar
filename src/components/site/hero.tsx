@@ -2,16 +2,17 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { ArrowRight, Clock, TrendingUp, Wallet } from "@/components/ui/icons";
 import { site } from "@/config/site";
 import { formatPeso } from "@/lib/utils";
+import type { PublicCatalog } from "@/server/services/catalog.service";
 import { PhotoSlot } from "./photo-slot";
 
 /** First screen: the promise, the proof (55 → 75 kg) and the main button. */
-export function Hero() {
+export function Hero({ call }: { call: PublicCatalog["call"] }) {
   const { startKg, nowKg, duration, photos } = site.transformation;
   const gained = nowKg - startKg;
 
   const proof = [
     { icon: TrendingUp, text: `+${gained} kg gained naturally` },
-    { icon: Clock, text: `${site.call.minutes}-min 1-on-1 call` },
+    { icon: Clock, text: `${call.minutes}-min 1-on-1 call` },
     { icon: Wallet, text: "GCash · Maya · card" },
   ];
 
@@ -48,7 +49,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href={site.booking.href} external={site.booking.external}>
-              {site.booking.label} · {formatPeso(site.call.pricePhp)}
+              {site.booking.label} · {formatPeso(call.pricePhp)}
               <ArrowRight size={18} />
             </ButtonLink>
             <ButtonLink href="/#story" variant="outline">

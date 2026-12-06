@@ -1,32 +1,33 @@
-# Fit with Simar: book a call
+# Fit with Simar
 
-Public coaching page with paid one-on-one call booking: pick a slot, pay ₱500 (GCash, Maya or card via PayMongo), get a Google Meet link. Includes an admin dashboard for bookings, clients, payments, availability and client results.
+A booking website for online 1-on-1 fitness coaching. Visitors pick a time, pay ₱500 by GCash, Maya or card, and get a Google Meet link by email. The coach runs everything from a mobile-friendly admin: bookings, clients, hours, prices and client results.
 
-**Status:** Parts 1–4 done (public site, booking, Google Meet, emails, PayMongo-ready payments, admin). Next: Part 5 (services & results editing, polish, launch).
+**Live (testing):** https://fit-with-simar.vercel.app
+
+## What it does
+
+- **Booking with no double-bookings:** open times are calculated from weekly hours, time off and existing bookings in Philippine time. A slot is held for 15 minutes while the client pays, and a partial unique index in Postgres makes two people booking the same slot impossible.
+- **Payments:** PayMongo checkout (GCash, Maya, card, QR Ph) with signed, idempotent webhooks. Switches on automatically when the key is set.
+- **After payment:** a Google Calendar event with a Meet link, an email to the client with a calendar invite, and an alert to the coach.
+- **Admin:** single-account login (Better Auth). Confirm, cancel or reschedule bookings, client notes, hours and time off, prices, and client before/after photos (shrunk in the browser, stored in Supabase Storage).
+- **Fast public site:** the home page is static HTML, rebuilt on demand when the admin changes a price or result. Structured data (schema.org) for search engines.
+
+## Stack
+
+Next.js 16 (App Router, Server Components, Server Actions) · React 19 · TypeScript · Tailwind CSS 4 · Supabase Postgres + Drizzle ORM · Supabase Storage · Better Auth · Zod · PayMongo · Google Calendar API · Resend · Vitest · GitHub Actions · Vercel
 
 ## Run it
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:3000
-pnpm build      # what Vercel runs
-pnpm lint       # check code
-pnpm test       # unit tests
-pnpm db:migrate # apply database changes
-pnpm db:seed    # starting data
-pnpm google:connect          # one-time Google Calendar connection
-pnpm booking:confirm <id>    # confirm a booking by hand
-pnpm admin:create            # one-time: create your admin login
+cp .env.example .env.local   # then fill it in
+pnpm db:migrate && pnpm db:seed
+pnpm admin:create            # one time: your admin login
+pnpm google:connect          # one time: Google Calendar
+pnpm dev                     # http://localhost:3000 (admin at /admin)
 ```
 
-Admin: `/admin` (sign in at `/admin/sign-in`).
+Checks: `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build`
 
-- Plan: Coaching Booking Website project plan doc
 - Folder map: [STRUCTURE.md](STRUCTURE.md)
-- Secrets needed: [.env.example](.env.example)
-
-Separate from TRACK IT: own repository, own database, own deploy.
-
-## Stack
-
-Next.js 16 · TypeScript · Tailwind CSS 4 · Drizzle ORM · Zod · Vitest · Google Calendar API · Resend · PayMongo · Better Auth · Supabase Postgres + Drizzle · Supabase Storage · Better Auth · PayMongo · Google Calendar API (Meet) · Resend · Vercel Cron
+- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)

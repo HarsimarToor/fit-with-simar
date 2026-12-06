@@ -26,12 +26,30 @@ import {
   rescheduleBooking,
   SlotUnavailableError,
 } from "@/server/services/booking.service";
+import { addPlan, deletePlan, updateService } from "@/server/services/catalog.service";
 import { updateClientNotes } from "@/server/services/client.service";
 import { onBookingConfirmed } from "@/server/services/notification.service";
-import { settingsSchema, timeOffSchema, weeklyHoursSchema } from "@/server/validation/admin";
+import {
+  createTestimonial,
+  deleteTestimonial,
+  updateTestimonial,
+} from "@/server/services/testimonial.service";
+import { deletePhotos } from "@/lib/storage";
+import {
+  serviceSchema,
+  settingsSchema,
+  testimonialSchema,
+  timeOffSchema,
+  weeklyHoursSchema,
+} from "@/server/validation/admin";
 
 function refreshAdmin() {
   revalidatePath("/admin", "layout");
+}
+
+/** For changes visitors see: rebuilds the public pages (home, /book…) with the new data. */
+function refreshSite() {
+  revalidatePath("/", "layout");
 }
 
 // ── Bookings ───────────────────────────────────────────────────────────
@@ -142,4 +160,66 @@ export async function saveSettingsAction(formData: FormData) {
   await saveSettings(parsed.data);
   refreshAdmin();
   redirect("/admin/availability?notice=settings_saved");
+}
+
+// ── Services & prices ──────────────────────────────────────────────────
+
+export async function saveServiceAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = serviceSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/services?notice=bad_service");
+  const ok = await updateService(String(formData.get("id")), parsed.data);
+  if (!ok) redirect("/admin/services?notice=bad_service");
+  refreshSite();
+  redirect("/admin/services?notice=service_saved");
+}
+
+export async function addPlanAction(formData: FormData) {
+  await requireAdmin();
+  const parsed = serviceSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) redirect("/admin/services?notice=bad_service");
+  await addPlan(parsed.data);
+  refreshSite();
+  redirect("/admin/services?notice=service_saved");
+}
+
+export async function deletePlanAction(formData: FormData) {
+  await requireAdmin();
+  await deletePlan(String(formData.get("id")));
+  refreshSite();
+  redirect("/admin/services?notice=deleted");
+}
+
+// ── Client results ─────────────────────────────────────────────────────
+
+/**
+ * Saves a client result. Called from the results form (not a plain <form action>),
+ * so on a mistake it returns the message and the form keeps what you typed.
+ */
+export async function saveResultAction(id: string | null, formData: FormData): Promise<{ error: string }> {
+  await requireAdmin();
+  const parsed = testimonialSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Check the form." };
+  }
+  const { firstName, months, quote, beforePath, afterPath, visible, sortOrder } = parsed.data;
+  const input = { firstName, months, quote, beforePath, afterPath, visible, sortOrder };
+
+  if (id) {
+    const replaced = await updateTestimonial(id, input);
+    if (replaced === null) return { error: "This result no longer exists." };
+    await deletePhotos(replaced);
+  } else {
+    await createTestimonial(input);
+  }
+  refreshSite();
+  redirect("/admin/results?notice=result_saved");
+}
+
+export async function deleteResultAction(formData: FormData) {
+  await requireAdmin();
+  const paths = await deleteTestimonial(String(formData.get("id")));
+  await deletePhotos(paths);
+  refreshSite();
+  redirect("/admin/results?notice=deleted");
 }

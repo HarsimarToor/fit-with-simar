@@ -5,10 +5,11 @@ import { Clock, Video, Wallet } from "@/components/ui/icons";
 import { site } from "@/config/site";
 import { paymentsEnabled } from "@/lib/paymongo";
 import { formatPeso } from "@/lib/utils";
+import { getPublicCatalog } from "@/server/services/catalog.service";
 
 export const metadata: Metadata = {
   title: "Book your Assessment Call",
-  description: `Pick a time for your ${site.call.minutes}-minute 1-on-1 Assessment Call with ${site.coach}.`,
+  description: `Pick a time for your 1-on-1 Assessment Call with ${site.coach}, online on Google Meet.`,
 };
 
 /** /book: the page itself is a server component (fast first paint, good SEO);
@@ -17,11 +18,12 @@ export const metadata: Metadata = {
 // as soon as it's set in Vercel, without a rebuild.
 export const dynamic = "force-dynamic";
 
-export default function BookPage() {
+export default async function BookPage() {
+  const { call } = await getPublicCatalog();
   const facts = [
-    { icon: Clock, text: `${site.call.minutes} min` },
+    { icon: Clock, text: `${call.minutes} min` },
     { icon: Video, text: site.call.platform },
-    { icon: Wallet, text: formatPeso(site.call.pricePhp) },
+    { icon: Wallet, text: formatPeso(call.pricePhp) },
   ];
 
   return (
@@ -38,7 +40,7 @@ export default function BookPage() {
       </header>
 
       <main className="mx-auto max-w-2xl px-5 pt-8 pb-24">
-        <p className="text-sm font-semibold text-muted">{site.call.name}</p>
+        <p className="text-sm font-semibold text-muted">{call.name}</p>
         <h1 className="font-display mt-1 text-3xl leading-tight font-extrabold sm:text-4xl">
           Book your call with {site.coach}
         </h1>
@@ -55,8 +57,8 @@ export default function BookPage() {
 
         <div className="mt-10">
           <BookingFlow
-            pricePhp={site.call.pricePhp}
-            minutes={site.call.minutes}
+            pricePhp={call.pricePhp}
+            minutes={call.minutes}
             contactHref={site.contact.facebook}
             payOnline={paymentsEnabled()}
           />

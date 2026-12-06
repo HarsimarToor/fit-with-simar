@@ -3,22 +3,13 @@
  * Change them in this one file instead of hunting through components.
  *
  * Anything marked TODO still needs your real value.
+ *
+ * Prices, the call's name, your plans and client results are NOT here: you
+ * edit those in the admin (Services & prices, Client results), and the
+ * site reads them from the database.
  */
 
 export type Milestone = { label: string; weightKg?: number; text: string };
-export type Service = {
-  name: string;
-  description: string;
-  price: string;
-  note?: string;
-};
-export type ClientResult = {
-  firstName: string;
-  months: number;
-  quote: string;
-  beforeSrc: string;
-  afterSrc: string;
-};
 export type Faq = { question: string; answer: string };
 
 export type SiteConfig = {
@@ -37,16 +28,11 @@ export type SiteConfig = {
   };
   milestones: Milestone[];
   call: {
-    name: string;
-    pricePhp: number;
-    minutes: number;
     platform: string;
     covers: string[];
     notIncluded: string[];
   };
-  services: Service[];
   trackIt: { pricePhp: number; href: string | null; features: string[] };
-  results: ClientResult[];
   faq: Faq[];
   contact: { facebook: string; tiktok: string; email: string };
   policies: { rescheduleHours: number; refundHours: number };
@@ -100,9 +86,6 @@ export const site: SiteConfig = {
   ],
 
   call: {
-    name: "1-on-1 Assessment Call",
-    pricePhp: 500,
-    minutes: 60,
     platform: "Google Meet",
     covers: [
       "A look at where you are now: your build, posture and weak points",
@@ -115,22 +98,6 @@ export const site: SiteConfig = {
     ],
   },
 
-  services: [
-    {
-      name: "Personalized diet plan",
-      description:
-        "Meals built around your goal, the food you actually eat and your daily schedule.",
-      price: "Price shared after your call",
-      note: "Offered after your Assessment Call",
-    },
-    {
-      name: "Personalized workout plan",
-      description:
-        "A program built around your goal, your equipment and how much time you have.",
-      price: "Price shared after your call",
-      note: "Offered after your Assessment Call",
-    },
-  ],
 
   trackIt: {
     pricePhp: 500,
@@ -142,9 +109,6 @@ export const site: SiteConfig = {
       "Your coach can see your progress between calls",
     ],
   },
-
-  // Only add a client here after they agree in writing.
-  results: [],
 
   faq: [
     {

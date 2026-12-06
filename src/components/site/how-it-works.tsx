@@ -3,14 +3,14 @@ import { site } from "@/config/site";
 import { formatPeso } from "@/lib/utils";
 
 /** Three steps from "interested" to "on the call", so booking feels easy. */
-export function HowItWorks() {
+export function HowItWorks({ pricePhp }: { pricePhp: number }) {
   const steps = [
     {
       title: "Pick a time",
       text: "Choose an afternoon or evening slot that suits you.",
     },
     {
-      title: `Pay ${formatPeso(site.call.pricePhp)}`,
+      title: `Pay ${formatPeso(pricePhp)}`,
       text: "GCash, Maya or card. Your slot is confirmed as soon as it's paid.",
     },
     {

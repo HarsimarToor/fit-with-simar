@@ -21,9 +21,9 @@ export async function POST(request: Request) {
     return Response.json({ errors: fieldErrors(parsed.error) }, { status: 400 });
   }
 
-  let bookingId: string;
+  let hold: Awaited<ReturnType<typeof createHold>>;
   try {
-    bookingId = (await createHold(parsed.data)).id;
+    hold = await createHold(parsed.data);
   } catch (error) {
     if (error instanceof SlotUnavailableError) {
       return Response.json({ error: error.message }, { status: 409 });
@@ -32,6 +32,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 
+  const bookingId = hold.id;
   if (!paymentsEnabled()) {
     // No payment provider yet: the booking page asks them to message you.
     return Response.json({ id: bookingId }, { status: 201 });
@@ -40,9 +41,9 @@ export async function POST(request: Request) {
   try {
     const checkout = await createCheckoutSession({
       bookingId,
-      amountPhp: site.call.pricePhp,
-      itemName: site.call.name,
-      description: `${site.call.name} with ${site.coach}`,
+      amountPhp: hold.pricePhp,
+      itemName: hold.serviceName,
+      description: `${hold.serviceName} with ${site.coach}`,
       customer: { name: parsed.data.name, email: parsed.data.email, phone: parsed.data.phone },
       successUrl: `${site.url}/booking/${bookingId}?paid=1`,
       cancelUrl: `${site.url}/booking/${bookingId}`,

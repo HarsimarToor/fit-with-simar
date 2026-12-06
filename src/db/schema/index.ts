@@ -7,4 +7,5 @@ export * from "./clients";
 export * from "./payments";
 export * from "./services";
 export * from "./settings";
+export * from "./testimonials";
 export * from "./webhook-events";

@@ -3,14 +3,15 @@ import { Check, Clock, Minus, Video, Wallet } from "@/components/ui/icons";
 import { Section } from "@/components/ui/section";
 import { site } from "@/config/site";
 import { formatPeso } from "@/lib/utils";
+import type { PublicCatalog } from "@/server/services/catalog.service";
 
 /** What the Assessment Call is, what it isn't, and the price card. */
-export function CallDetails() {
-  const { call } = site;
+export function CallDetails({ call }: { call: PublicCatalog["call"] }) {
+  const { covers, notIncluded, platform } = site.call;
 
   const facts = [
     { icon: Clock, text: `${call.minutes} minutes, one-on-one` },
-    { icon: Video, text: `Online on ${call.platform}` },
+    { icon: Video, text: `Online on ${platform}` },
     { icon: Wallet, text: "Pay by GCash, Maya or card" },
   ];
 
@@ -25,7 +26,7 @@ export function CallDetails() {
         <div className="rounded-3xl border border-line p-6 sm:p-8">
           <h3 className="text-lg font-bold">What we cover</h3>
           <ul className="mt-4 space-y-3">
-            {call.covers.map((item) => (
+            {covers.map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-volt text-volt-ink">
                   <Check size={14} strokeWidth={3} />
@@ -37,7 +38,7 @@ export function CallDetails() {
 
           <h3 className="mt-8 text-lg font-bold">Not part of the call</h3>
           <ul className="mt-4 space-y-3">
-            {call.notIncluded.map((item) => (
+            {notIncluded.map((item) => (
               <li key={item} className="flex gap-3 text-muted">
                 <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-mist">
                   <Minus size={14} strokeWidth={3} />

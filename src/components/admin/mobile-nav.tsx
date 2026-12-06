@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { adminNav, isActive } from "./nav-items";
+import { isActive, mobileNav } from "./nav-items";
 
 /** Bottom tab bar on phones, where your thumb is. */
 export function MobileNav() {
@@ -14,7 +14,7 @@ export function MobileNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       <ul className="grid grid-cols-5">
-        {adminNav.map((item) => (
+        {mobileNav.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
@@ -29,7 +29,7 @@ export function MobileNav() {
                   isActive(pathname, item.href) ? "bg-volt" : "bg-transparent",
                 )}
               />
-              {item.short}
+              {item.label}
             </Link>
           </li>
         ))}

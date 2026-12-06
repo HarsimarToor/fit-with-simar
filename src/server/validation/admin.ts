@@ -27,3 +27,32 @@ export const settingsSchema = z.object({
   maxDaysAhead: z.coerce.number().int().min(1).max(90),
   holdMinutes: z.coerce.number().int().min(5).max(120),
 });
+
+/** Empty box → null ("price shared after your call"); otherwise a whole peso amount. */
+const optionalPrice = z.preprocess(
+  (v) => (v === "" || v == null ? null : v),
+  z.coerce.number().int().min(1, "Price must be at least ₱1").max(1_000_000).nullable(),
+);
+
+export const serviceSchema = z.object({
+  name: z.string().trim().min(2, "Add a name").max(80),
+  description: z.string().trim().max(400).default(""),
+  pricePhp: optionalPrice,
+  visible: z.preprocess((v) => v === "on", z.boolean()),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+});
+
+/** Photo paths come from our own upload route: a random UUID + extension. */
+const photoPath = z.string().regex(/^[0-9a-f-]{36}\.(webp|jpg|png)$/, "Add both photos");
+
+export const testimonialSchema = z.object({
+  firstName: z.string().trim().min(1, "Add their first name").max(40),
+  months: z.coerce.number().int().min(1, "At least 1 month").max(120),
+  quote: z.string().trim().min(5, "Add a short quote").max(400),
+  beforePath: photoPath,
+  afterPath: photoPath,
+  visible: z.preprocess((v) => v === "on", z.boolean()),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
+  // The client must have agreed in writing before their photos go online.
+  consent: z.literal("on", { error: "Tick the box to confirm they agreed" }),
+});

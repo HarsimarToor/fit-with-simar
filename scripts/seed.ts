@@ -73,6 +73,7 @@ async function main() {
   const tables = [
     "settings",
     "services",
+    "testimonials",
     "availability_rules",
     "blocked_times",
     "clients",

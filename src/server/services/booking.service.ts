@@ -84,7 +84,8 @@ export async function createHold(input: CreateBookingInput) {
         })
         .returning({ id: bookings.id });
 
-      return booking;
+      // The checkout charges what the booking was saved with: one source of truth.
+      return { id: booking.id, pricePhp: call.pricePhp!, serviceName: call.name };
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw new SlotUnavailableError();

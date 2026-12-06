@@ -21,12 +21,16 @@ const notices: Record<string, string> = {
   bad_hours: "Check the times: the end must be after the start.",
   bad_time_off: "Check the dates and times for the time off.",
   bad_settings: "Some numbers were out of range. Nothing was changed.",
+  service_saved: "Saved. The website shows the change now.",
+  bad_service: "Check the name and price. The Assessment Call always needs a price.",
+  result_saved: "Saved. The website shows the change now.",
+  deleted: "Deleted.",
 };
 
 /** One-line message after an action, from ?notice=… in the URL. */
 export function Notice({ code }: { code?: string }) {
   if (!code || !notices[code]) return null;
-  const bad = ["conflict", "slot_taken", "bad_hours", "bad_time_off", "bad_settings"].includes(code);
+  const bad = ["conflict", "slot_taken", "bad_hours", "bad_time_off", "bad_settings", "bad_service"].includes(code);
   return (
     <p
       role="status"

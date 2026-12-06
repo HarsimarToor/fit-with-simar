@@ -1,117 +1,90 @@
-# Fit with Simar booking website: project structure
-
-A map of every folder and what will live in it. The files are empty for now; we fill them in phase by phase.
+# Fit with Simar: project structure
 
 ```
 fit-with-simar/
 ├─ src/                 All app code (details below)
-├─ drizzle/             Generated database migration files (committed to Git)
-├─ public/images/       Your transformation photos, logo, icons
-├─ tests/
-│  ├─ unit/             Vitest: slot maths, webhook handling
-│  └─ e2e/              Playwright: book → pay (test mode) → confirmed
-├─ scripts/             seed, get-google-refresh-token (pnpm google:connect), confirm-booking
+├─ drizzle/             Database migrations, generated from src/db/schema (committed)
+├─ public/images/       Your own before/after photos
+├─ tests/unit/          Vitest: the slot maths
+├─ scripts/             seed, google:connect, booking:confirm, admin:create
 ├─ docs/DECISIONS.md    What we decided and why
-├─ .github/workflows/   CI: lint, type-check, test on every pull request
-├─ .env.example         Names of every secret we need (no values)
-├─ .gitignore
-├─ README.md
-└─ STRUCTURE.md         This file
+├─ .github/workflows/   CI: lint, type-check and test on every push
+└─ .env.example         Names of every secret (no values)
 ```
 
 ## src/app: pages and API (every folder is a URL)
 
 ```
 src/app/
-├─ layout.tsx               Root layout: fonts, colours, <html>
-├─ globals.css              Tailwind + design tokens
-├─ not-found.tsx            404 page
-├─ robots.ts, sitemap.ts    For Google
-├─ opengraph-image.tsx      The preview image when your link is shared on Facebook/TikTok
+├─ layout.tsx               Root layout: font, metadata, <html>
+├─ robots.ts, sitemap.ts    For search engines (admin and API stay out)
+├─ opengraph-image.tsx      Link preview image for Facebook, Messenger, TikTok
 │
-├─ (site)/                  Public pages (header + footer layout)
-│  ├─ page.tsx              Home: hero, your story, client results (hidden until you have some),
-│  │                        Assessment Call, services (diet / workout plans), TRACK IT, FAQ, contact
+├─ (site)/                  Public pages (header, footer, phone Book bar)
+│  ├─ page.tsx              Home + structured data for Google. Prices, plans and
+│  │                        client results come from the database
 │  └─ policies/page.tsx     Rescheduling, refunds, privacy, disclaimer
 │
-├─ book/page.tsx            Booking flow: pick day → pick time → details → pay
-├─ booking/[id]/page.tsx    After PayMongo: "confirming…", confirmed (Meet link),
-│                           or expired / failed
+├─ book/page.tsx            Booking: pick day → time → details → pay
+├─ booking/[id]/page.tsx    Status: waiting for payment, confirmed (Meet link), expired
 │
-├─ admin/                   Only you
-│  ├─ (auth)/sign-in/       Admin login page
-│  └─ (dashboard)/          Protected: redirects to sign-in if not you
-│     ├─ layout.tsx         Checks you're logged in; sidebar (desktop) / bottom nav (phone)
-│     ├─ actions.ts         Server Actions: confirm, cancel, reschedule, notes, hours…
-│     ├─ page.tsx           Overview: next call, this week, revenue, new vs returning
-│     ├─ bookings/          List + calendar; bookings/[id] for one booking
-│     ├─ clients/           Everyone who booked; clients/[id] with notes and history
-│     ├─ payments/          Every payment with method and fee
-│     ├─ availability/      Weekly hours, blocked dates, slot length
-│     ├─ services/          Assessment Call, diet plan, workout plan: prices, show/hide
-│     └─ results/           Testimonials and before/after photos
+├─ admin/
+│  ├─ (auth)/sign-in/       Admin login
+│  └─ (dashboard)/          Everything here requires your login
+│     ├─ actions.ts         Server Actions for every admin form
+│     ├─ page.tsx           Overview: next call, stats, awaiting payment
+│     ├─ bookings/          Tabs + one booking (confirm, cancel, reschedule, outcome)
+│     ├─ clients/           Everyone who booked + private notes
+│     ├─ availability/      Weekly hours, time off, booking rules
+│     ├─ payments/          Online payments
+│     ├─ services/          The call's price and your plans
+│     ├─ results/           Client before/after photos (list, new, [id] edit)
+│     └─ more/              Phone menu for the sections not in the bottom bar
 │
 └─ api/
-   ├─ auth/[...all]/        Better Auth (admin login)
-   ├─ slots/                GET open slots for a date range
-   ├─ bookings/             POST: create a 15-min hold → PayMongo checkout URL
-   ├─ bookings/[id]/        GET: booking status (the "confirming…" page polls this)
-   ├─ webhooks/paymongo/    PayMongo says "paid" → confirm, create Meet event, send emails
-   ├─ cron/
-   │  ├─ expire-holds/      Every 5 min: free unpaid slots
-   │  └─ send-reminders/    Every 15 min: 24 h and 1 h reminder emails
-   └─ admin/                Admin-only data: overview, bookings, clients, payments,
-                            availability, blocked-times, settings, services, testimonials, uploads
+   ├─ auth/[...all]/        Better Auth (sign in / out)
+   ├─ slots/                GET open times
+   ├─ bookings/             POST: hold a slot → PayMongo checkout
+   ├─ bookings/[id]/        GET: status (the booking page polls it)
+   ├─ webhooks/paymongo/    "Paid" → confirm, Meet event, emails
+   ├─ cron/expire-holds/    Daily clean-up of unpaid holds
+   └─ admin/uploads/        POST: a result photo → Supabase Storage (admin only)
 ```
 
 ## Everything else in src/
 
 ```
 src/
-├─ config/site.ts          All text, prices and links on the public site (edit here)
+├─ config/site.ts           Words and links on the public site (story, FAQ, contact…)
 ├─ components/
-│  ├─ not-built-yet.tsx     Placeholder for pages later parts build (shows 404)
-│  ├─ ui/                   shadcn/ui primitives (button, sheet, input…)
-│  ├─ site/                 header, hero, my-story, client-results, call-details,
-│  │                        services, trackit-promo, faq, contact, footer
+│  ├─ ui/                   button-link, section, icons
+│  ├─ site/                 hero, my-story, how-it-works, call-details, services,
+│  │                        client-results, trackit-promo, faq, contact, header, footer
 │  ├─ booking/              booking-flow, week-strip, time-slots, details-form,
 │  │                        hold-countdown, booking-status, payment-poller
-│  └─ admin/                sidebar, mobile-nav, nav-items, sign-in-form, sign-out-button,
-│                           status-badge, confirm-button, stat-card, page-header
-├─ emails/                  layout + templates: booking-confirmed, new-booking-alert,
-│                           reminder, booking-cancelled
-├─ lib/                     Setup and helpers
-│  ├─ auth.ts, auth-client.ts   Better Auth server and browser
-│  ├─ require-admin.ts      Blocks anyone who isn't you
-│  ├─ paymongo.ts           Create checkout, verify webhook signature
-│  ├─ google-calendar.ts    Create/delete calendar events with a Google Meet link
-│  ├─ email.ts              Send emails through Resend
-│  ├─ ics.ts                Calendar invite file attached to emails
-│  ├─ slots.ts              Turns weekly hours into open slots (the core maths)
-│  ├─ dates.ts              Asia/Manila time helpers
-│  ├─ storage.ts            Upload result photos to Supabase Storage
-│  ├─ rate-limit.ts         Stops spam bookings
-│  ├─ not-implemented.ts    Placeholder answer (501) for API routes later parts build
+│  └─ admin/                sidebar, mobile-nav, sign-in-form, confirm-button,
+│                           result-form, photo-input (shrinks photos before upload)…
+├─ emails/                  booking-confirmed, new-booking-alert (+ shared layout)
+├─ lib/
+│  ├─ auth.ts, auth-client.ts, require-admin.ts   Login
+│  ├─ paymongo.ts           Checkout + webhook signature check
+│  ├─ google-calendar.ts    Calendar events with Google Meet links
+│  ├─ email.ts, ics.ts      Resend emails + calendar invite file
+│  ├─ storage.ts            Supabase Storage (result photos)
+│  ├─ slots.ts, dates.ts    Open-slot maths, Philippine time
 │  └─ utils.ts
 ├─ server/
-│  ├─ services/             Business logic: booking, payment, client, availability,
-│  │                        testimonial, notification, admin-stats,
-│  │                        catalog (the service list)
-│  └─ validation/           Zod schemas for booking and admin input
-├─ db/
-│  ├─ index.ts              Database connection (Supabase Postgres via Drizzle)
-│  └─ schema/               auth, clients, bookings, payments, webhook-events,
-│                           availability-rules, blocked-times, settings, services, testimonials
-└─ middleware.ts            Sends logged-out visitors of /admin to sign-in
+│  ├─ services/             Business logic: booking, payment, availability, catalog,
+│  │                        testimonial, client, notification, admin-stats
+│  └─ validation/           Zod checks for booking and admin forms
+└─ db/
+   ├─ index.ts              Database connection (Supabase Postgres via Drizzle)
+   └─ schema/               One file per table
 ```
 
 ## How a booking moves through the code
 
 1. `book/page.tsx` asks `api/slots` for open times (`lib/slots.ts` does the maths).
-2. Client picks a time and fills the form → `POST api/bookings` → `booking.service` creates a hold → `lib/paymongo.ts` creates a checkout → client is sent to PayMongo.
-3. PayMongo calls `api/webhooks/paymongo` → signature checked → `payment.service` records it → `booking.service` confirms → `lib/google-calendar.ts` creates the event and Meet link → `notification.service` sends emails.
-4. Client lands on `booking/[id]`, which polls `api/bookings/[id]` until it shows "confirmed" with the Meet link.
-
-## Config files (root)
-
-`package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.prettierrc.json`, `.gitattributes`, `.vscode/`. `drizzle.config.ts` (database migrations), `vitest.config.ts` (tests), `vercel.json` (cron schedule).
+2. Client fills the form → `POST api/bookings` → `booking.service` holds the slot at the price in the database → `lib/paymongo.ts` opens checkout.
+3. PayMongo calls `api/webhooks/paymongo` → signature checked → `payment.service` records it → booking confirmed → `lib/google-calendar.ts` creates the Meet event → `notification.service` sends emails.
+4. The client's `booking/[id]` page polls `api/bookings/[id]` until it shows the Meet link.

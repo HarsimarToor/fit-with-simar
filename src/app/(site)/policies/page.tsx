@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/config/site";
+import { getPublicCatalog } from "@/server/services/catalog.service";
 
 export const metadata: Metadata = {
   title: "Policies and privacy",
@@ -8,7 +9,8 @@ export const metadata: Metadata = {
 
 const { rescheduleHours, refundHours } = site.policies;
 
-const sections = [
+/** The policy text. A function, because the call length comes from the database. */
+const sectionsFor = (callMinutes: number) => [
   {
     title: "Rescheduling",
     points: [
@@ -28,7 +30,7 @@ const sections = [
   {
     title: "During the call",
     points: [
-      `Calls last ${site.call.minutes} minutes on ${site.call.platform}. If you join late, the call still ends on time.`,
+      `Calls last ${callMinutes} minutes on ${site.call.platform}. If you join late, the call still ends on time.`,
       "The call is an assessment and Q&A. Diet and workout plans are separate paid services.",
     ],
   },
@@ -51,7 +53,9 @@ const sections = [
   },
 ];
 
-export default function PoliciesPage() {
+export default async function PoliciesPage() {
+  const { call } = await getPublicCatalog();
+  const sections = sectionsFor(call.minutes);
   return (
     <div className="px-5 py-12 sm:px-8 sm:py-20">
       <article className="mx-auto max-w-2xl">

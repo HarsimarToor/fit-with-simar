@@ -10,17 +10,22 @@ type Props = {
   question?: string;
   variant?: "primary" | "danger" | "plain";
   className?: string;
+  /** Runs a different server action than the form's own (e.g. Delete inside an edit form). */
+  formAction?: (formData: FormData) => void | Promise<void>;
 };
 
 /**
  * A submit button for admin forms: asks "are you sure?" for risky actions and
  * shows "Working…" while the server action runs.
  */
-export function ConfirmButton({ children, question, variant = "primary", className }: Props) {
+export function ConfirmButton({ children, question, variant = "primary", className, formAction }: Props) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
+      formAction={formAction}
+      // Skip the browser's "required" checks when deleting.
+      formNoValidate={formAction ? true : undefined}
       disabled={pending}
       onClick={(event) => {
         if (question && !window.confirm(question)) event.preventDefault();
