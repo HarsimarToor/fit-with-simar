@@ -1,3 +1,4 @@
+import { PhotoGallery } from "./photo-gallery";
 import { Section } from "@/components/ui/section";
 import { site } from "@/config/site";
 
@@ -42,7 +43,7 @@ export function MyStory() {
           </span>
         </div>
       </div>
-
+      <PhotoGallery />
       <ol className="mt-12 space-y-6 border-l-2 border-white/15 pl-6">
         {site.milestones.map((milestone) => (
           <li key={milestone.label} className="relative">

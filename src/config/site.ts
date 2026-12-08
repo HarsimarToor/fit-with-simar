@@ -11,6 +11,7 @@
 
 export type Milestone = { label: string; weightKg?: number; text: string };
 export type Faq = { question: string; answer: string };
+export type StoryPhoto = { src: string; caption: string };
 
 export type SiteConfig = {
   name: string;
@@ -23,8 +24,7 @@ export type SiteConfig = {
     startKg: number;
     nowKg: number;
     duration: string;
-    /** Put photos in public/images and set e.g. "/images/before.jpg". null shows a placeholder. */
-    photos: { before: string | null; after: string | null };
+    photos: { before: StoryPhoto[]; after: StoryPhoto[] };
   };
   milestones: Milestone[];
   call: {
@@ -64,7 +64,18 @@ export const site: SiteConfig = {
     startKg: 55,
     nowKg: 75,
     duration: "about 2 years",
-    photos: { before: null, after: null }, // TODO: add your photos
+    photos: {
+      before: [
+        { src: "/images/before-4.jpg", caption: "skinny fat" },
+        { src: "/images/before-1.jpg", caption: "low confidence" },
+        { src: "/images/before-2.jpg", caption: "no muscle mass" },
+      ],
+      after: [
+        { src: "/images/after-3.jpg", caption: "lean and muscular" },
+        { src: "/images/after-1.jpg", caption: "confident in my skin" },
+        { src: "/images/after-2.jpg", caption: "decent muscle mass" },
+      ],
+    },
   },
 
   // TODO: rewrite these in your own words.
@@ -72,7 +83,7 @@ export const site: SiteConfig = {
     {
       label: "The start",
       weightKg: 55,
-      text: "Skinny, training without a plan and eating far less than I thought.",
+      text: "Skinny fat, training without a plan and eating far less than I thought.",
     },
     {
       label: "What changed",
